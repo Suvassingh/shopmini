@@ -6,11 +6,13 @@ import ProductList from '../components/ProductList'
 import { MOCK_PRODUCTS } from '../data/products'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-
+import { useAppSelector } from '../../store/hooks'
+import { Image } from 'react-native'
 const ShopScreen = () => {
   const router = useRouter()
   const [selected, setSelected] = useState<string>('All')
   const [query, setQuery] = useState('')
+  const { photoUri, name } = useAppSelector(s => s.profile)
 
   const data = MOCK_PRODUCTS
   const category = useMemo(
@@ -51,10 +53,14 @@ const ShopScreen = () => {
               </Pressable>
             )}
           </View>
-          <Pressable onPress={() => router.push({ pathname: '/camera' })}>
-            <View style={styles.name}>
-              <Text style={styles.nameText}>S</Text>
-            </View>
+          <Pressable onPress={() => router.push({ pathname: '/profile' })}>
+            {photoUri ? (
+              <Image source={{ uri: photoUri }} style={styles.name} />
+            ) : (
+              <View style={styles.name}>
+                <Text style={styles.nameText}>{name.charAt(0).toUpperCase()}</Text>
+              </View>
+            )}
           </Pressable>
         </View>
       </View>
@@ -113,6 +119,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 16,
+    overflow: 'hidden',
   },
   nameText: {
     fontSize: 18,

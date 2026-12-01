@@ -36,6 +36,15 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="cart-outline" size={30} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-outline" size={30} color={color} />
+          ),
+        }}
+      />
       {/* <Tabs.Screen
         name="api-demo"
         options={{

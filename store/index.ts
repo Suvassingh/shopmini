@@ -4,6 +4,7 @@ import cartReducer from './cartSlice'
 import authReducer from './authSlice'
 import favoritesReducer from './favouriteSlice'
 import locationReducer from './locationSlice'
+import profileReducer from './profileSlice'
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     auth: authReducer,
     favorites: favoritesReducer,
     location: locationReducer,
+    profile: profileReducer,
   },
 })
 

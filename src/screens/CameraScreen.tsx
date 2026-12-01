@@ -3,8 +3,14 @@ import { useRef, useState } from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import GeneralButton from '../components/GeneralButton'
-
+import { useRouter } from 'expo-router'
+import { useAppDispatch, useAppSelector } from '../../store/hooks'
+import { setPendingPhoto, saveProfilePhoto, discardPendingPhoto } from '../../store/profileSlice'
 export default function CameraScreen() {
+  const router = useRouter()
+  const dispatch = useAppDispatch()
+  const pendingPhotoUri = useAppSelector(s => s.profile.pendingPhotoUri)
+
   const [facing, setFacing] = useState<CameraType>('back')
   const [photoUri, setPhotoUri] = useState<string | null>(null)
   const [permission, requestPermission] = useCameraPermissions()
@@ -33,33 +39,55 @@ export default function CameraScreen() {
   }
 
   async function takePicture() {
-    if (cameraRef.current) {
-      try {
-        const photo = await cameraRef.current.takePictureAsync({
-          quality: 0.8,
-        })
-        if (photo?.uri) {
-          setPhotoUri(photo.uri)
-          console.log('Captured photo URI:', photo.uri)
-        }
-      } catch (error) {
-        console.error('Failed to take picture:', error)
-      }
+    if (!cameraRef.current) return
+
+    try {
+      const photo = await cameraRef.current.takePictureAsync({
+        quality: 0.8,
+      })
+      if (photo?.uri) dispatch(setPendingPhoto(photo.uri))
+    } catch (error) {
+      console.error('Failed to take picture:', error)
     }
   }
+  function handleSave() {
+    dispatch(saveProfilePhoto())
+    router.back()
+  }
 
-  if (photoUri) {
+  function handleCancel() {
+    dispatch(discardPendingPhoto())
+    router.back()
+  }
+
+  function handleRetake() {
+    dispatch(setPendingPhoto(null))
+  }
+  if (pendingPhotoUri) {
     return (
       <View style={styles.container}>
-        <Image source={{ uri: photoUri }} style={styles.camera} />
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.button} onPress={() => setPhotoUri(null)}>
-            <Ionicons name="refresh" size={56} color="#0ac526" />
-          </TouchableOpacity>
+        <Image source={{ uri: pendingPhotoUri }} style={styles.camera} />
+
+        <View style={styles.previewActions}>
+          <GeneralButton title="Cancel" onPress={handleCancel} />
+          <GeneralButton title="Retake" onPress={handleRetake} />
+          <GeneralButton title="Save" onPress={handleSave} />
         </View>
       </View>
     )
   }
+  // if (photoUri) {
+  //   return (
+  //     <View style={styles.container}>
+  //       <Image source={{ uri: photoUri }} style={styles.camera} />
+  //       <View style={styles.buttonContainer}>
+  //         <TouchableOpacity style={styles.button} onPress={() => setPhotoUri(null)}>
+  //           <Ionicons name="refresh" size={56} color="#0ac526" />
+  //         </TouchableOpacity>
+  //       </View>
+  //     </View>
+  //   )
+  // }
 
   return (
     <View style={styles.container}>
@@ -126,5 +154,12 @@ const styles = StyleSheet.create({
     color: 'gray',
     textAlign: 'center',
     lineHeight: 20,
+  },
+  previewActions: {
+    position: 'absolute',
+    bottom: 40,
+    left: 20,
+    right: 20,
+    gap: 8,
   },
 })
