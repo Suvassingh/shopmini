@@ -5,7 +5,10 @@ import CategoryRowList from '../components/CategoryRowList'
 import ProductList from '../components/ProductList'
 import { MOCK_PRODUCTS } from '../data/products'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useRouter } from 'expo-router'
+
 const ShopScreen = () => {
+  const router = useRouter()
   const [selected, setSelected] = useState<string>('All')
   const [query, setQuery] = useState('')
 
@@ -48,9 +51,11 @@ const ShopScreen = () => {
               </Pressable>
             )}
           </View>
-          <View style={styles.name}>
-            <Text style={styles.nameText}>S</Text>
-          </View>
+          <Pressable onPress={() => router.push({ pathname: '/camera' })}>
+            <View style={styles.name}>
+              <Text style={styles.nameText}>S</Text>
+            </View>
+          </Pressable>
         </View>
       </View>
       <View style={styles.categoryView}>

@@ -1,8 +1,9 @@
-import { configureStore } from "@reduxjs/toolkit";
-import productsReducer from "./productsSlice";
-import cartReducer from "./cartSlice";
-import authReducer from "./authSlice";
-import favoritesReducer from "./favouriteSlice";
+import { configureStore } from '@reduxjs/toolkit'
+import productsReducer from './productsSlice'
+import cartReducer from './cartSlice'
+import authReducer from './authSlice'
+import favoritesReducer from './favouriteSlice'
+import locationReducer from './locationSlice'
 
 export const store = configureStore({
   reducer: {
@@ -10,8 +11,9 @@ export const store = configureStore({
     cart: cartReducer,
     auth: authReducer,
     favorites: favoritesReducer,
+    location: locationReducer,
   },
-});
+})
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export type RootState = ReturnType<typeof store.getState>
+export type AppDispatch = typeof store.dispatch

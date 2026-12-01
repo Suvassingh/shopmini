@@ -81,6 +81,12 @@ const styles = StyleSheet.create({
   details: { flex: 1, marginHorizontal: 8 },
   name: { fontSize: 14, fontWeight: 'bold', color: '#333' },
   price: { fontSize: 13, color: '#666', marginTop: 4 },
-  rightContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rightContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#eee',
+    borderRadius: 12,
+  },
   quantity: { fontSize: 14, fontWeight: '600' },
 })

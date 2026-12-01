@@ -36,13 +36,13 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="cart-outline" size={30} color={color} />,
         }}
       />
-      <Tabs.Screen
+      {/* <Tabs.Screen
         name="api-demo"
         options={{
           title: 'API Demo',
           tabBarIcon: ({ color }) => <Ionicons name="cloud-outline" size={30} color={color} />,
         }}
-      />
+      /> */}
     </Tabs>
   )
 }

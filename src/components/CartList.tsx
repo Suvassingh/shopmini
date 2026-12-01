@@ -30,8 +30,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    padding: 15,
     paddingBottom: 30,
+    paddingTop: 10,
   },
   columnWrapper: {
     justifyContent: 'space-between',

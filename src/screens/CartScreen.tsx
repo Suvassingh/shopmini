@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, Alert, TouchableOpacity } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import CartList from '../components/CartList'
 import { useAppSelector } from '../../store/hooks'
+import { useRouter } from 'expo-router'
 import {
   clearCart,
   selectCartLines,
@@ -10,10 +11,12 @@ import {
   selectCartTotal,
   selectCartItemCount,
 } from '../../store/cartSlice'
+import { Ionicons } from '@expo/vector-icons'
 import GeneralButton from '../components/GeneralButton'
 import { useDispatch } from 'react-redux'
-
+import { Router } from 'expo-router/build/react-navigation'
 const CartScreen = () => {
+  const router = useRouter()
   const lines = useAppSelector(selectCartLines)
   const isEmpty = useAppSelector(selectCartIsEmpty)
   const total = useAppSelector(selectCartTotal)
@@ -24,7 +27,17 @@ const CartScreen = () => {
   if (isEmpty) {
     return (
       <SafeAreaView style={styles.centered}>
-        <Text>Your cart is empty</Text>
+        <View style={styles.emptyIconCircle}>
+          <Ionicons name="cart-outline" size={56} color="#0ac526" />
+        </View>
+        <Text style={styles.emptyText}>Your cart is empty</Text>
+        <Text style={styles.product}>Product you add will show up here.</Text>
+        <View style={styles.browseButton}>
+          <GeneralButton
+            title="Browse products"
+            onPress={() => router.push({ pathname: '/(tabs)' })}
+          />
+        </View>
       </SafeAreaView>
     )
   }
@@ -50,11 +63,11 @@ const CartScreen = () => {
           </Text>
         </View>
         <TouchableOpacity onPress={handleClear} style={styles.clearBadge}>
-          <Text style={styles.clearBadgeText}>Clear All</Text>
+          <Text style={styles.clearBadgeText}>Clear Cart</Text>
         </TouchableOpacity>
       </View>
       <CartList lines={cartLines} />
-      <SafeAreaView edges={['bottom']} style={styles.footer}>
+      <View>
         <View style={styles.summaryRow}>
           <Text style={styles.totalLabel}>Total Amount</Text>
           <Text style={styles.totalValue}>${total.toFixed(2)}</Text>
@@ -63,10 +76,10 @@ const CartScreen = () => {
         <GeneralButton
           title="Proceed to Checkout"
           onPress={() => {
-            console.log('Proceeding to checkout...')
+            router.push({ pathname: '/checkout' })
           }}
         />
-      </SafeAreaView>
+      </View>
     </SafeAreaView>
   )
 }
@@ -79,11 +92,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEEEEE',
   },
   headerTitle: {
     fontSize: 24,
@@ -113,19 +121,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
 
-  footer: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 10,
-  },
+  // footer: {
+  //   backgroundColor: '#FFFFFF',
+  //   paddingHorizontal: 20,
+  //   paddingTop: 16,
+  //   borderRadius: 12,
+  //   shadowColor: '#000',
+  //   shadowOffset: { width: 0, height: -4 },
+  //   shadowOpacity: 0.06,
+  //   shadowRadius: 12,
+  //   elevation: 10,
+  // },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -133,7 +139,24 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  centered: {
+    flex: 1,
+
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  product: {
+    fontSize: 14,
+    color: 'gray',
+  },
+  browseButton: {
+    paddingTop: 12,
+  },
+
   bottom: {
     justifyContent: 'flex-start',
     alignItems: 'flex-start',

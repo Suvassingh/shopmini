@@ -1,0 +1,130 @@
+import { CameraView, CameraType, useCameraPermissions } from 'expo-camera'
+import { useRef, useState } from 'react'
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import GeneralButton from '../components/GeneralButton'
+
+export default function CameraScreen() {
+  const [facing, setFacing] = useState<CameraType>('back')
+  const [photoUri, setPhotoUri] = useState<string | null>(null)
+  const [permission, requestPermission] = useCameraPermissions()
+
+  const cameraRef = useRef<CameraView>(null)
+
+  if (!permission) {
+    return <View />
+  }
+
+  if (!permission.granted) {
+    return (
+      <View style={styles.emptyContainer}>
+        <View style={styles.emptyIconCircle}>
+          <Ionicons name="camera-outline" size={56} color="#0ac526" />
+        </View>
+        <Text style={styles.emptyTitle}>Camera Access</Text>
+        <Text style={styles.emptySubtitle}>Allow camera access so we can capture your image.</Text>
+        <GeneralButton onPress={requestPermission} title="Grant permission" />
+      </View>
+    )
+  }
+
+  function toggleCameraFacing() {
+    setFacing(current => (current === 'back' ? 'front' : 'back'))
+  }
+
+  async function takePicture() {
+    if (cameraRef.current) {
+      try {
+        const photo = await cameraRef.current.takePictureAsync({
+          quality: 0.8,
+        })
+        if (photo?.uri) {
+          setPhotoUri(photo.uri)
+          console.log('Captured photo URI:', photo.uri)
+        }
+      } catch (error) {
+        console.error('Failed to take picture:', error)
+      }
+    }
+  }
+
+  if (photoUri) {
+    return (
+      <View style={styles.container}>
+        <Image source={{ uri: photoUri }} style={styles.camera} />
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity style={styles.button} onPress={() => setPhotoUri(null)}>
+            <Ionicons name="refresh" size={56} color="#0ac526" />
+          </TouchableOpacity>
+        </View>
+      </View>
+    )
+  }
+
+  return (
+    <View style={styles.container}>
+      <CameraView ref={cameraRef} style={styles.camera} facing={facing} />
+
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity style={styles.button} onPress={toggleCameraFacing}>
+          <Ionicons name="camera-reverse" size={56} color="#0ac526" />
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.button} onPress={takePicture}>
+          <Ionicons name="camera" size={56} color="#0ac526" />
+        </TouchableOpacity>
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  camera: {
+    flex: 1,
+  },
+  buttonContainer: {
+    position: 'absolute',
+    bottom: 64,
+    flexDirection: 'row',
+    backgroundColor: 'transparent',
+    width: '100%',
+    paddingHorizontal: 64,
+  },
+  button: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 40,
+    paddingBottom: 60,
+    gap: 10,
+  },
+  emptyIconCircle: {
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    backgroundColor: '#e8fdf3',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#111',
+    marginBottom: 8,
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: 'gray',
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+})
