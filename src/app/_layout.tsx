@@ -30,12 +30,7 @@ export default function RootLayout() {
             headerShown: false,
           }}
         />
-        <Stack.Screen
-          name="location"
-          options={{
-            headerShown: false,
-          }}
-        />
+        <Stack.Screen name="location" />
       </Stack>
     </Provider>
   )

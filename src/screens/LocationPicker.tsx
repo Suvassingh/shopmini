@@ -1,4 +1,4 @@
-import { View, StyleSheet, Alert, Text, ActivityIndicator } from 'react-native'
+import { View, StyleSheet, Alert, Text, ActivityIndicator, Pressable } from 'react-native'
 import { useState } from 'react'
 import {
   getCurrentPositionAsync,
@@ -9,18 +9,21 @@ import {
 } from 'expo-location'
 import MapView, { Marker, UrlTile } from 'react-native-maps'
 import { useRouter } from 'expo-router'
-import { useDispatch } from 'react-redux'
-import { setDeliveryLocation } from '../../store/locationSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { setDeliveryLocation, useQuickLocation } from '../../store/locationSlice'
 import GeneralButton from '../components/GeneralButton'
-
+import { SafeAreaView } from 'react-native-safe-area-context'
+import AddQuickLocationModal from '../components/AddQuickLocationModal'
+import { RootState } from '../../store'
 export default function LocationPicker() {
   const router = useRouter()
   const dispatch = useDispatch()
-
   const [locationPermissionInformation, requestPermission] = useForegroundPermissions()
   const [locationPicked, setLocationPicked] = useState<LocationObject | null>(null)
   const [readableAddress, setReadableAddress] = useState<string>('')
   const [isFetching, setIsFetching] = useState(false)
+  const quickLocations = useSelector((s: RootState) => s.location.quickLocations)
+  const [showQuickModal, setShowQuickModal] = useState(false)
 
   async function verifyPermission() {
     if (locationPermissionInformation?.status === PermissionStatus.UNDETERMINED) {
@@ -110,7 +113,7 @@ export default function LocationPicker() {
   }
 
   return (
-    <View>
+    <SafeAreaView style={styles.rootContainer} edges={['left', 'right']}>
       <View style={styles.mapPreview}>{locationPreview}</View>
       {readableAddress ? <Text style={styles.addressText}>{readableAddress}</Text> : null}
       <GeneralButton title="Use Current Location" onPress={getLocationHandler} />
@@ -119,11 +122,39 @@ export default function LocationPicker() {
           <GeneralButton title="Confirm Location" onPress={confirmLocationHandler} />
         </View>
       )}
-    </View>
+      <View style={{ marginTop: 16 }}>
+        <Pressable onPress={() => setShowQuickModal(true)}>
+          <Text style={styles.addQuickText}>+ Add Quick Location</Text>
+        </Pressable>
+
+        {/* Saved quick locations */}
+        {quickLocations.map(q => (
+          <Pressable
+            key={q.id}
+            onPress={() => {
+              dispatch(useQuickLocation(q.id))
+              router.back()
+            }}
+            style={styles.quickRow}
+          >
+            <Text style={styles.quickLabel}>{q.label}</Text>
+            <Text style={styles.quickAddress} numberOfLines={1}>
+              {q.address}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <AddQuickLocationModal visible={showQuickModal} onClose={() => setShowQuickModal(false)} />
+    </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
+  rootContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
   mapPreview: {
     width: '100%',
     height: 200,
@@ -143,4 +174,23 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
   },
+  addQuickText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#3a6f24',
+    marginBottom: 12,
+  },
+  quickRow: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  quickLabel: { fontSize: 15, fontWeight: 'bold', color: '#1A1A1A' },
+  quickAddress: { fontSize: 12, color: 'gray', marginTop: 2 },
 })
