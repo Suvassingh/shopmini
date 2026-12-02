@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { loginUser, signUpUser, logoutUser, setAuthUser } from './authSlice'
 
 interface ProfileState {
   name: string
@@ -34,6 +35,29 @@ const profileSlice = createSlice({
     clearProfilePhoto: state => {
       state.photoUri = null
     },
+  },
+  extraReducers: builder => {
+    builder
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.name = action.payload.name ?? state.name
+        state.photoUri = action.payload.photoURL ?? state.photoUri
+      })
+      .addCase(signUpUser.fulfilled, (state, action) => {
+        state.name = action.payload.name ?? state.name
+      })
+      .addCase(setAuthUser, (state, action) => {
+        if (action.payload) {
+          state.name = action.payload.name ?? state.name
+        } else {
+          state.name = 'Guest'
+          state.photoUri = null
+          state.pendingPhotoUri = null
+        }
+      })
+      .addCase(logoutUser.fulfilled, state => {
+        state.photoUri = null
+        state.pendingPhotoUri = null
+      })
   },
 })
 

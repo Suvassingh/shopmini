@@ -1,9 +1,12 @@
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera'
 import { useRef, useState } from 'react'
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import GeneralButton from '../components/GeneralButton'
 import { useRouter } from 'expo-router'
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage'
+import { updateProfile } from 'firebase/auth'
+import { auth } from '../services/firebase'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { setPendingPhoto, saveProfilePhoto, discardPendingPhoto } from '../../store/profileSlice'
 export default function CameraScreen() {
@@ -50,9 +53,24 @@ export default function CameraScreen() {
       console.error('Failed to take picture:', error)
     }
   }
-  function handleSave() {
-    dispatch(saveProfilePhoto())
-    router.back()
+  async function handleSave() {
+    if (!pendingPhotoUri) return
+    try {
+      const user = auth.currentUser
+      if (user) {
+        const storage = getStorage()
+        const res = await fetch(pendingPhotoUri)
+        const blob = await res.blob()
+        const storageRef = ref(storage, `profiles/${user.uid}.jpg`)
+        await uploadBytes(storageRef, blob)
+        const url = await getDownloadURL(storageRef)
+        await updateProfile(user, { photoURL: url })
+      }
+      dispatch(saveProfilePhoto())
+      router.back()
+    } catch (e) {
+      Alert.alert('Upload failed', 'Could not save your photo. Try again.')
+    }
   }
 
   function handleCancel() {
@@ -76,18 +94,18 @@ export default function CameraScreen() {
       </View>
     )
   }
-  // if (photoUri) {
-  //   return (
-  //     <View style={styles.container}>
-  //       <Image source={{ uri: photoUri }} style={styles.camera} />
-  //       <View style={styles.buttonContainer}>
-  //         <TouchableOpacity style={styles.button} onPress={() => setPhotoUri(null)}>
-  //           <Ionicons name="refresh" size={56} color="#0ac526" />
-  //         </TouchableOpacity>
-  //       </View>
-  //     </View>
-  //   )
-  // }
+  if (photoUri) {
+    return (
+      <View style={styles.container}>
+        <Image source={{ uri: photoUri }} style={styles.camera} />
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity style={styles.button} onPress={() => setPhotoUri(null)}>
+            <Ionicons name="refresh" size={56} color="#0ac526" />
+          </TouchableOpacity>
+        </View>
+      </View>
+    )
+  }
 
   return (
     <View style={styles.container}>

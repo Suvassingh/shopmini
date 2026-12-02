@@ -6,15 +6,20 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../store'
 import { useQuickLocation } from '../../store/locationSlice'
-
+import { logoutUser } from '../../store/authSlice'
+import { selectAuth } from '../../store/authSlice'
 export default function ProfileScreen() {
   const router = useRouter()
   const dispatch = useAppDispatch()
   const { name, photoUri } = useAppSelector(s => s.profile)
   const quickLocations = useSelector((s: RootState) => s.location.quickLocations)
+  const auth = useAppSelector(selectAuth)
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
+      <TouchableOpacity style={styles.logoutBtn} onPress={() => dispatch(logoutUser())}>
+        <Text style={styles.logoutText}>Log out</Text>
+      </TouchableOpacity>
       <View style={styles.avatarWrap}>
         <TouchableOpacity activeOpacity={0.8} onPress={() => router.push({ pathname: '/camera' })}>
           {photoUri ? (
@@ -30,6 +35,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
 
         <Text style={styles.name}>{name}</Text>
+        <Text>{auth?.email}</Text>
       </View>
       <Text style={styles.quick}>Your Quick Address</Text>
       {quickLocations.map(q => (
@@ -103,4 +109,22 @@ const styles = StyleSheet.create({
   },
   quickLabel: { fontSize: 15, fontWeight: 'bold', color: '#1A1A1A' },
   quickAddress: { fontSize: 12, color: 'gray', marginTop: 2 },
+  logout: {
+    backgroundColor: 'red',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    padding: 10,
+  },
+  logoutBtn: {
+    alignSelf: 'flex-end',
+    backgroundColor: 'red',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  logoutText: {
+    color: 'rgb(247, 243, 243)',
+    fontWeight: '600',
+  },
 })
